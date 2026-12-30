@@ -1,0 +1,239 @@
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class PendataanWarnet extends JFrame {
+
+    JTextField txtId, txtNama, txtKomputer;
+    JTextField txtDurasi, txtTarif;
+    JTable tabel;
+    DefaultTableModel model;
+
+    public PendataanWarnet() {
+
+        setTitle("APLIKASI PENDATAAN WARNET");
+        setSize(850, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+
+        JPanel panel = new JPanel(new BorderLayout(10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        JLabel judul = new JLabel(
+            "SISTEM PENDATAAN WARNET",
+            JLabel.CENTER
+        );
+        judul.setFont(new Font("Arial", Font.BOLD, 24));
+        panel.add(judul, BorderLayout.NORTH);
+
+        JPanel input = new JPanel(new GridLayout(5, 2, 10, 10));
+
+        txtId = new JTextField();
+        txtNama = new JTextField();
+        txtKomputer = new JTextField();
+        txtDurasi = new JTextField();
+        txtTarif = new JTextField();
+
+        input.add(new JLabel("ID Pelanggan"));
+        input.add(txtId);
+
+        input.add(new JLabel("Nama Pelanggan"));
+        input.add(txtNama);
+
+        input.add(new JLabel("Nomor Komputer"));
+        input.add(txtKomputer);
+
+        input.add(new JLabel("Durasi (Jam)"));
+        input.add(txtDurasi);
+
+        input.add(new JLabel("Tarif Per Jam (Rp)"));
+        input.add(txtTarif);
+
+        JPanel tengah = new JPanel(new BorderLayout(10, 10));
+        tengah.add(input, BorderLayout.NORTH);
+
+        String[] kolom = {
+            "ID", "Nama", "Komputer",
+            "Durasi", "Tarif/Jam", "Total Biaya"
+        };
+
+        model = new DefaultTableModel(kolom, 0);
+        tabel = new JTable(model);
+
+        JScrollPane scroll = new JScrollPane(tabel);
+        tengah.add(scroll, BorderLayout.CENTER);
+
+        panel.add(tengah, BorderLayout.CENTER);
+
+        JPanel tombol = new JPanel();
+
+        JButton btnTambah = new JButton("Tambah");
+        JButton btnUbah = new JButton("Ubah");
+        JButton btnHapus = new JButton("Hapus");
+        JButton btnReset = new JButton("Reset");
+
+        tombol.add(btnTambah);
+        tombol.add(btnUbah);
+        tombol.add(btnHapus);
+        tombol.add(btnReset);
+
+        panel.add(tombol, BorderLayout.SOUTH);
+
+        add(panel);
+
+        btnTambah.addActionListener(e -> tambahData());
+        btnUbah.addActionListener(e -> ubahData());
+        btnHapus.addActionListener(e -> hapusData());
+        btnReset.addActionListener(e -> resetData());
+
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                int baris = tabel.getSelectedRow();
+
+                if (baris >= 0) {
+                    txtId.setText(model.getValueAt(baris, 0).toString());
+                    txtNama.setText(model.getValueAt(baris, 1).toString());
+                    txtKomputer.setText(model.getValueAt(baris, 2).toString());
+                    txtDurasi.setText(model.getValueAt(baris, 3).toString());
+                    txtTarif.setText(model.getValueAt(baris, 4).toString());
+                }
+            }
+        });
+    }
+
+    private void tambahData() {
+        try {
+            String id = txtId.getText().trim();
+            String nama = txtNama.getText().trim();
+            String komputer = txtKomputer.getText().trim();
+
+            int durasi = Integer.parseInt(txtDurasi.getText().trim());
+            double tarif = Double.parseDouble(txtTarif.getText().trim());
+
+            if (id.isEmpty() || nama.isEmpty() || komputer.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                    "Semua data harus diisi!");
+                return;
+            }
+
+            if (durasi <= 0 || tarif < 0) {
+                JOptionPane.showMessageDialog(this,
+                    "Durasi harus lebih dari 0 dan tarif tidak boleh negatif!");
+                return;
+            }
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (model.getValueAt(i, 0).toString().equals(id)) {
+                    JOptionPane.showMessageDialog(this,
+                        "ID pelanggan sudah digunakan!");
+                    return;
+                }
+            }
+
+            double total = durasi * tarif;
+
+            model.addRow(new Object[]{
+                id, nama, komputer, durasi,
+                tarif, total
+            });
+
+            resetData();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                "Durasi dan tarif harus berupa angka!");
+        }
+    }
+
+    private void ubahData() {
+        int baris = tabel.getSelectedRow();
+
+        if (baris < 0) {
+            JOptionPane.showMessageDialog(this,
+                "Pilih data yang ingin diubah!");
+            return;
+        }
+
+        try {
+            String id = txtId.getText().trim();
+            String nama = txtNama.getText().trim();
+            String komputer = txtKomputer.getText().trim();
+
+            int durasi = Integer.parseInt(txtDurasi.getText().trim());
+            double tarif = Double.parseDouble(txtTarif.getText().trim());
+
+            if (id.isEmpty() || nama.isEmpty() || komputer.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                    "Semua data harus diisi!");
+                return;
+            }
+
+            if (durasi <= 0 || tarif < 0) {
+                JOptionPane.showMessageDialog(this,
+                    "Durasi harus lebih dari 0 dan tarif tidak boleh negatif!");
+                return;
+            }
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                if (i != baris &&
+                    model.getValueAt(i, 0).toString().equals(id)) {
+                    JOptionPane.showMessageDialog(this,
+                        "ID pelanggan sudah digunakan!");
+                    return;
+                }
+            }
+
+            double total = durasi * tarif;
+
+            model.setValueAt(id, baris, 0);
+            model.setValueAt(nama, baris, 1);
+            model.setValueAt(komputer, baris, 2);
+            model.setValueAt(durasi, baris, 3);
+            model.setValueAt(tarif, baris, 4);
+            model.setValueAt(total, baris, 5);
+
+            resetData();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                "Durasi dan tarif harus berupa angka!");
+        }
+    }
+
+    private void hapusData() {
+        int baris = tabel.getSelectedRow();
+
+        if (baris >= 0) {
+            int konfirmasi = JOptionPane.showConfirmDialog(
+                this,
+                "Yakin ingin menghapus data?",
+                "Konfirmasi",
+                JOptionPane.YES_NO_OPTION
+            );
+
+            if (konfirmasi == JOptionPane.YES_OPTION) {
+                model.removeRow(baris);
+                resetData();
+            }
+        } else {
+            JOptionPane.showMessageDialog(this,
+                "Pilih data yang ingin dihapus!");
+        }
+    }
+
+    private void resetData() {
+        txtId.setText("");
+        txtNama.setText("");
+        txtKomputer.setText("");
+        txtDurasi.setText("");
+        txtTarif.setText("");
+        tabel.clearSelection();
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new PendataanWarnet().setVisible(true);
+        });
+    }
+}
